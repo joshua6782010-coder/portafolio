@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Josué Sánchez, motion graphics, 3D, web y música</title>
+<meta name="description" content="Portafolio de Josué Sánchez: videos, piezas 3D, sitios web, diseño y música como The mob.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23000000' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23ff4b14' d='M16 4l12 12-12 12L4 16z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800&text=O%C3%93&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Sora:wght@300..700&family=Doto:ROND,wght@100,800..900&display=swap">
+
+<link rel="stylesheet" href="estilo.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="salto" href="#trabajo">Ir a los trabajos</a>
+<header class="barra">
+  <a class="yo" href="#inicio">Josué Sánchez</a>
+  <nav aria-label="Principal"><a href="#trabajo">Trabajo</a><a href="#musica">The mob</a><a href="#sobre">Sobre mí</a><a href="#contacto">Contacto</a></nav>
+</header>
+<nav class="riel" aria-label="Capítulos"></nav>
+
+<canvas id="escena" aria-hidden="true"></canvas>
+
+<main>
+  <section class="set" id="inicio" data-estado="inicio" data-nombre="Inicio">
+    <div class="fijo">
+      <h1 class="nombre" aria-label="Josué Sánchez"></h1>
+    </div>
+    <div class="fijo frente">
+      <div class="saludo">
+        <p>Animo, modelo en 3D, programo páginas web y hago música como The mob.</p>
+        <div class="botones"><a class="boton" href="#trabajo">Ver los <span data-n="total"></span> proyectos</a><a class="boton hueco" href="#c-mob">Escuchar mi música</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="set" id="c-video" data-estado="video" data-nombre="Video">
+    <div class="fijo">
+      <h2 class="titulo">Video</h2>
+    </div>
+    <div class="fijo frente">
+      <div class="texto-cap"><p>Anuncios, explicativos, bienvenidas y reels. La lámpara reproduce uno de los míos, punto por punto.</p><div class="botones"><button class="boton" data-ver="video">Ver los <span data-n="video"></span> videos</button><button class="boton hueco" id="abrir-clip">Abrir este video</button></div></div>
+    </div>
+  </section>
+
+  <section class="set" id="c-3d" data-estado="3d" data-nombre="3D">
+    <div class="fijo">
+      <h2 class="titulo">3D</h2>
+    </div>
+    <div class="fijo frente">
+      <div class="texto-cap"><p>Robots a escala real, logotipos de cristal y mundos para el navegador, modelados e iluminados en Blender.</p><div class="botones"><button class="boton" data-ver="3d">Ver las <span data-n="3d"></span> piezas 3D</button><button class="boton hueco" data-abrir="horacio">Ver el video de HORACIO</button></div></div>
+    </div>
+  </section>
+
+  <section class="set" id="c-web" data-estado="web" data-nombre="Web">
+    <div class="fijo">
+      <h2 class="titulo">Web</h2>
+    </div>
+    <div class="fijo frente">
+      <div class="texto-cap"><p>Sitios que responden a quien los visita, una tienda, un videojuego y un intercambio navideño con fuego.</p><div class="botones"><button class="boton" data-ver="web">Ver los <span data-n="web"></span> sitios</button></div></div>
+    </div>
+  </section>
+
+  <section class="set" id="c-diseno" data-estado="diseno" data-nombre="Diseño">
+    <div class="fijo">
+      <h2 class="titulo">Diseño</h2>
+    </div>
+    <div class="fijo frente">
+      <div class="texto-cap"><p>Catálogos, volantes, tarjetas y marcas, con sus archivos listos para imprenta.</p><div class="botones"><button class="boton" data-ver="diseno">Ver los <span data-n="diseno"></span> diseños</button></div></div>
+    </div>
+  </section>
+
+  <section class="set" id="c-mob" data-estado="mob" data-nombre="The mob">
+    <div class="fijo">
+      <h2 class="titulo">The <em>mob</em></h2>
+    </div>
+    <div class="fijo frente">
+      <div class="texto-cap"><p>Mi proyecto como DJ y productor. Remixes, sesiones y música original desde 2014, a 128 pulsos por minuto.</p><div class="botones"><a class="boton" href="#musica">Ver la música y los logros</a><a class="boton hueco" href="https://soundcloud.com/themobofficialmusic" target="_blank" rel="noopener">Abrir SoundCloud</a></div></div>
+    </div>
+  </section>
+
+  <section class="opaco" id="musica">
+    <h2>The mob</h2>
+    <ul class="logros">
+      <li><b data-total></b><span>reproducciones suman mis <span data-pistas></span> pistas en SoundCloud</span></li>
+      <li><b>2 remixes</b><span>pasaron de 100 mil: We Are Warriors y Feeling Like Myself</span></li>
+      <li><b>Si Records</b><span>publicó mi tema Eminent Infinity y mi remix de Don’t Wait, de KO:YU con Example</span></li>
+      <li><b>Lugar 26</b><span>fue el mejor puesto de Alucín, mi remix de D-Sides, en el Talent Pool de Spinnin’ Records en 2026</span></li>
+    </ul>
+    <p class="concursos">También entré a concursos de remix de Spinnin’ Records con canciones de KSHMR, Quintino, Watermät, Bob Sinclar y Mike Williams.</p>
+    <h3>Pistas</h3>
+    <div id="sonando" hidden></div>
+    <ol class="pistas"></ol>
+    <p class="enlaces"><a href="https://soundcloud.com/themobofficialmusic" target="_blank" rel="noopener">SoundCloud</a><a href="https://open.spotify.com/artist/6mC7IOUep41P9dXoqaGtww" target="_blank" rel="noopener">Spotify</a><a href="https://spinninrecords.com/profile/themobofficialmusic" target="_blank" rel="noopener">Spinnin’ Records</a><a href="https://www.instagram.com/themobofficialmusic/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Themobofficialmusic/" target="_blank" rel="noopener">Facebook</a></p>
+  </section>
+
+  <section class="opaco" id="trabajo" tabindex="-1">
+    <h2>Todo el <em>trabajo</em></h2>
+    <div class="filtros" role="group" aria-label="Filtrar por tipo"></div>
+    <p class="cuenta" role="status"></p>
+    <div class="muro"></div>
+  </section>
+
+  <section class="opaco sobre" id="sobre">
+    <h2>Sobre mí</h2>
+    <div>
+      <p class="grande">Soy Josué Sánchez. Dirijo el área de Marketing de Zirdok Holdings, donde produzco para Grupo Batia, SUMCO, Servicia, Reclut.AI y OBLAK. También tengo KINETIA, mi estudio de páginas web, y desde 2014 produzco música como The mob.</p>
+      <p>Trabajo de principio a fin: guion, diseño, animación, voz, música y publicación. Programo buena parte de lo que animo, así que cambiar un texto, una marca o un idioma no obliga a empezar de cero.</p>
+      <p>Uso Blender, Remotion, HyperFrames, EffectCraft, three.js, Python y Firebase. También herramientas de inteligencia artificial para voz, imagen y video, y cada ficha dice cuáles. Los objetos de esta página los generé en Magnific; la pantalla LED y la luz las programé para que respondan al cursor.</p>
+    </div>
+  </section>
+
+  <section class="set ultimo" id="contacto" data-estado="final" data-nombre="Contacto">
+    <div class="fijo">
+      <h2 class="titulo">Hablemos</h2>
+    </div>
+    <div class="fijo frente">
+      <div class="texto-cap"><p>Cuéntame qué quieres mover y para cuándo lo necesitas.</p><div class="botones"><a class="boton" href="https://wa.me/525614141914?text=Hola%2C%20Josu%C3%A9.%20Vi%20tu%20portafolio%20y%20quiero%20platicar%20de%20un%20proyecto." target="_blank" rel="noopener">Escribirme por WhatsApp</a><a class="boton hueco" href="mailto:themobofficialmusic@gmail.com">Contratar a The mob</a></div></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="ficha" aria-labelledby="ficha-t">
+  <div class="mando"><button data-ir="-1">Anterior</button><button data-ir="1">Siguiente</button><button data-cerrar>Cerrar</button></div>
+  <div class="medios"></div>
+  <div class="datos">
+    <h2 id="ficha-t"></h2>
+    <div><p class="texto"></p><dl></dl><a class="boton" target="_blank" rel="noopener">Abrir el sitio</a></div>
+  </div>
+</dialog>
+<noscript><p style="position:relative;z-index:9;padding:2rem">Activa JavaScript para ver los proyectos.</p></noscript>
+</body>
+</html>
