@@ -1,23 +1,11 @@
 import {P} from './datos.js';
-import {crear,TINTA,CLIPS} from './escena.js';
+import {efectos,irA} from './efectos.js';
 import {PISTAS} from './musica.js';
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],raiz=document.documentElement;
 const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches,raton=matchMedia('(hover:hover)').matches;
 const NOM={video:'Video','3d':'3D',web:'Web',diseno:'Diseño'},mil=n=>n.toLocaleString('es-MX');
 const cuantos=t=>t==='total'?P.length:P.filter(p=>p.tipo===t).length;
 $$('[data-n]').forEach(e=>e.textContent=cuantos(e.dataset.n));
-
-/* ---------- el nombre: cada letra se enciende cuando pasa el cursor */
-const nombre=$('.nombre');
-nombre.innerHTML='Josué Sánchez'.split(' ').map(p=>`<span class="palabra" aria-hidden="true">${[...p].map(l=>`<span>${l}</span>`).join('')}</span>`).join('');
-const letras=$$('.palabra span',nombre),brillo=letras.map(()=>0);let ratonX=-1,ratonY=0,cajas=[];
-function ola(dt){letras.forEach((l,i)=>{const c=cajas[i];if(!c)return;const d=ratonX<0?9:Math.hypot(ratonX-c.x,ratonY-c.y+scrollY)/c.r,m=Math.max(0,1-d);const n=brillo[i]+(m-brillo[i])*(1-Math.exp(-(m>brillo[i]?16:2.4)*dt));if(Math.abs(n-brillo[i])<.002)return;brillo[i]=n;l.style.setProperty('--b',n.toFixed(3))})}
-const titulos=$$('.titulo').map(e=>({e,sec:e.closest('.set'),v:-1}));
-function ajustar(){ // títulos lo más grandes que quepan sin tapar el objeto
-  const movil=innerWidth<=760;for(const g of titulos){g.e.style.fontSize='100px';g.e.style.fontSize=Math.min(100*(raiz.clientWidth-g.e.parentElement.clientWidth*.07)/g.e.offsetWidth,innerHeight*(movil?.12:.235),innerWidth*(movil?.2:.135))+'px';g.v=-1}
-  nombre.style.fontSize='100px';const an=Math.max(...$$('.palabra',nombre).map(e=>e.offsetWidth));nombre.style.fontSize=(movil?100*nombre.clientWidth/an:Math.min(100*nombre.clientWidth*.66/an,innerHeight*.2))+'px';
-  cajas=letras.map(l=>{const q=l.getBoundingClientRect();return{x:q.left+q.width/2,y:q.top+q.height/2+scrollY,r:q.height*.95}});
-}
 
 /* ---------- muro de proyectos */
 const muro=$('.muro');
@@ -48,7 +36,7 @@ function filtrar(t,anima=true){
     else e.animate([{opacity:0},{opacity:1}],{duration:260})}
 }
 filtros.addEventListener('click',e=>{const b=e.target.closest('button');if(b)filtrar(b.dataset.f)});
-$$('[data-ver]').forEach(b=>b.addEventListener('click',()=>{filtrar(b.dataset.ver,false);$('#trabajo').scrollIntoView();$('#trabajo').focus({preventScroll:true})}));
+$$('[data-ver]').forEach(b=>b.addEventListener('click',()=>{filtrar(b.dataset.ver,false);irA($('#trabajo'));$('#trabajo').focus({preventScroll:true})}));
 function adelanto(e,va){const p=P[e.dataset.i];if(!p.m[0].v||quieto)return;let v=$('video',e);
   if(va){if(!v){v=document.createElement('video');Object.assign(v,{muted:true,loop:true,playsInline:true,src:`medios/l/${p.id}.mp4`});v.onplaying=()=>v.classList.add('va');$('.marco',e).append(v)}v.play().catch(()=>{})}
   else if(v){v.pause();if(!p.destacado){v.classList.remove('va')}}}
@@ -61,7 +49,7 @@ piezas.forEach(e=>{if(P[e.dataset.i].destacado||!raton)ojo.observe(e);
 const ficha=$('#ficha');let actual=-1,origen=null;
 const dura=s=>s>=60?`${Math.floor(s/60)} min ${s%60?s%60+' s':''}`:`${s} s`;
 function llenar(i){
-  actual=i;const p=P[i],ac=TINTA[p.tipo];ficha.style.setProperty('--acento',ac);
+  actual=i;const p=P[i];
   $('.medios',ficha).innerHTML=p.m.map((m,k)=>m.v
     ?`<video controls playsinline preload="${k?'none':'metadata'}" poster="medios/p/${p.id}-${k}.webp" src="medios/v/${p.id}-${k}.mp4" style="--r:${m.w/m.h}" aria-label="${p.titulo}, video ${k+1}"></video>`
     :`<img src="medios/g/${p.id}-${k}.webp" width="${m.w}" height="${m.h}" style="--r:${m.w/m.h}" alt="${p.titulo}, imagen ${k+1} de ${p.m.length}">`).join('');
@@ -77,7 +65,7 @@ function conPaso(f,desde){ // la miniatura crece hasta la ficha
   if(quieto||!document.startViewTransition){f();return}
   const im=desde&&$('.marco',desde);if(im)im.style.viewTransitionName='pieza';
   const x=document.startViewTransition(()=>{if(im)im.style.viewTransitionName='';f();const m=$('.medios>*',ficha);if(m&&ficha.open&&im)m.style.viewTransitionName='pieza'});
-  x.finished.finally(()=>{const m=$('.medios>*',ficha);if(m)m.style.viewTransitionName=''});
+  x.ready.catch(()=>{});x.finished.catch(()=>{}).finally(()=>{const m=$('.medios>*',ficha);if(m)m.style.viewTransitionName=''});
 }
 function abrir(i,desde){
   const nuevo=!ficha.open;
@@ -105,45 +93,8 @@ lista.innerHTML=PISTAS.map((p,i)=>`<li><button data-p="${i}" aria-pressed="false
 lista.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PISTAS[b.dataset.p];$$('button',lista).forEach(x=>x.setAttribute('aria-pressed',x===b));
   sonando.hidden=false;sonando.innerHTML=`<iframe title="Reproductor de SoundCloud: ${p.t}" allow="autoplay" height="120" src="https://w.soundcloud.com/player/?url=${encodeURIComponent(p.u)}&color=%23ff4b14&auto_play=true&visual=false&show_comments=false&hide_related=true"></iframe>`});
 
-/* ---------- escena y ciclo único */
-const canvas=$('#escena'),sets=$$('.set'),barra=$('.barra'),riel=$('.riel');
-riel.innerHTML=sets.map(s=>`<a href="#${s.id}"><span>${s.dataset.nombre}</span></a>`).join('');const puntos=$$('a',riel);
-let E=null;try{E=crear(canvas,{quieto})}catch(x){console.warn(x)}
-if(!E)raiz.classList.add('sin-gl');
-let tops=[],pos=0,sucio=true,prev=0,lento=0,sy=scrollY,opacos=[],actualCap=-1,clip=CLIPS[0];
-const bloques=sets.map(s=>$('.texto-cap,.saludo',s));
-const planos=()=>{tops=sets.map(s=>s.offsetTop);opacos=[[$('#musica').offsetTop,$('#contacto').offsetTop]]};
-const medir=()=>{ajustar();acomodar();E?.lista&&E.medir();planos();sucio=true};
-let anchoPrevio=innerWidth;addEventListener('resize',()=>{if(raton||innerWidth!==anchoPrevio){anchoPrevio=innerWidth;medir()}else{E?.lista&&E.medir();planos()}});
-document.fonts.load('800 1em Orbitron','O').catch(()=>{});document.fonts.ready.then(medir);new ResizeObserver(planos).observe(document.body);
-if(E){E.alCambiar=c=>{clip=c};E.cargar().then(()=>{sucio=true;raiz.classList.add('lista')}).catch(x=>{console.warn(x);raiz.classList.add('sin-gl')})}
-const abrirPor=(id,b)=>{const i=P.findIndex(p=>p.id===id);ir(i);origen=b};
-$('#abrir-clip').addEventListener('click',e=>abrirPor(clip,e.currentTarget));$$('[data-abrir]').forEach(b=>b.addEventListener('click',()=>abrirPor(b.dataset.abrir,b)));
-
-function posicion(y){let p=0;const h=innerHeight,u=tops.length-1;for(let i=1;i<u;i++)p+=Math.max(0,Math.min(1,(y+h-tops[i])/h));return y>opacos[0][0]+h*.5?u:p}
-function cuadro(ms){
-  requestAnimationFrame(cuadro);const bruto=(ms-prev)/1000;prev=ms;if(!tops.length)return;const dt=Math.min(.05,bruto),y=scrollY,h=innerHeight,vs=y-sy;sy=y;
-  const[o0,o1]=opacos[0],tapa=y+h*.06>=o0&&y+h*.06<o1,oculta=ficha.open||(y>=o0+h*.2&&y+h<=o1);
-  barra.classList.toggle('lejos',y>h*.7);barra.classList.toggle('solida',tapa);riel.classList.toggle('fuera',y+h*.6>o0&&y+h*.5<o1);
-  const meta=posicion(y),cap=Math.round(meta);
-  if(cap!==actualCap){actualCap=cap;puntos.forEach((a,i)=>a.toggleAttribute('aria-current',i===cap));raiz.style.setProperty('--acento',TINTA[sets[cap].dataset.estado]);}
-  if(oculta){pos=meta;E?.video(false);if(!sucio)return}sucio=false;
-  pos+=(meta-pos)*(quieto?1:1-Math.exp(-6.5*dt));if(Math.abs(meta-pos)<.0015)pos=meta;if(Math.abs(meta-pos)>1.6)pos=meta+Math.sign(pos-meta)*.9*(meta<tops.length-1);
-  // el texto se desvanece al entrar y salir, para no encimarse con el siguiente
-  for(let i=0;i<tops.length;i++){const a=tops[i]-y,z=(tops[i+1]??1e9)-y;if(a>h||z<0)continue;const o=i===5||i===6?Math.min(1,(h-a)/(h*.5)):Math.min(1,i?(h-a)/(h*.5):1,Math.max(0,(z-h*.42)/(h*.4)));bloques[i].style.opacity=Math.max(0,o).toFixed(3)}
-  for(const g of titulos){const r=g.sec.getBoundingClientRect(),q=quieto?1:Math.max(0,Math.min(1,(h-r.top)/h));if(r.bottom<-h||r.top>h||Math.abs(q-g.v)<.002)continue;g.v=q;g.e.style.transform=`translate(-50%,${(-(1-q)*22).toFixed(2)}vh)`}
-  if(y<h*1.2&&!quieto)ola(dt);
-  if(E?.lista){E.video(!quieto?pos>.35&&pos<1.75&&!document.hidden:pos>.35&&pos<1.75);E.dibuja(dt,pos,vs);
-    if(bruto<.2){lento+=((bruto>.024?1:0)-lento)*.03;if(lento>.6){E.calidad();lento=0}}}
-}
-requestAnimationFrame(cuadro);
-
-/* ---------- puntero: apartar y girar */
-let arr=null;
-addEventListener('pointermove',e=>{const s=e.target.closest?.('.set');if(e.pointerType==='mouse'){ratonX=s===sets[0]?e.clientX:-1;ratonY=e.clientY;s&&E?.lista?E.raton(e.clientX,e.clientY):E?.fuera()}
-  if(arr){E?.empuja(e.clientX-arr.x,e.pointerType==='mouse'?e.clientY-arr.y:0);arr.x=e.clientX;arr.y=e.clientY}},{passive:true});
-addEventListener('pointerdown',e=>{if(e.button||!e.target.closest?.('.set')||e.target.closest('a,button,p,h1,h2'))return;arr={x:e.clientX,y:e.clientY};E?.toma(true);raiz.classList.add('gira')});
-const suelta=()=>{arr=null;E?.toma(false);raiz.classList.remove('gira')};addEventListener('pointerup',suelta);addEventListener('pointercancel',suelta);
-document.addEventListener('pointerleave',()=>{ratonX=-1;E?.fuera()});
-
+/* ---------- efectos de la página */
+efectos({P,cuantos,quieto,raton,ocupado:()=>ficha.open,ver:t=>{filtrar(t,false);irA($('#trabajo'))}});
+addEventListener('click',e=>{const a=e.target.closest('a[data-i]:not(.pieza)');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();ir(+a.dataset.i);origen=a});
+let ancho=0;new ResizeObserver(()=>{if(muro.clientWidth!==ancho){ancho=muro.clientWidth;acomodar()}}).observe(muro);
 if(delHash()>=0)abrir(delHash());

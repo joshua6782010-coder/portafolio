@@ -1,12 +1,12 @@
 // Objetos en 3D real: mallas hechas en Blender (fuente/objetos3d.py), luces de estudio calculadas y piezas que emiten luz.
-// Cada uno se dibuja ya colocado en pantalla, en una textura del tamaño del lienzo, y escena.js lo mezcla con las transiciones.
+// Cada uno se dibuja ya colocado en pantalla, en una textura del tamaño del lienzo, y motor.js lo mezcla con el resto.
 const D=8,FOCO=2*(D+.33)*.297;
 const VS=`#version 300 es
 layout(location=0)in vec3 p;layout(location=1)in vec2 ma;layout(location=2)in vec3 n;uniform mat3 g;uniform vec4 lugar;uniform float esc;out vec3 O,W,N;out float ao;flat out int mat;
 void main(){O=p*esc;W=g*O;N=g*n;ao=ma.y;mat=int(ma.x*255.+.5);float z=${D.toFixed(1)}-W.z;gl_Position=vec4(W.xy*${FOCO.toFixed(4)}*lugar.zw+lugar.xy*z,(z-3.)/10.*2.*z-z,z);}`;
 const FS=(led,cara)=>`#version 300 es
 precision highp float;precision highp sampler2D;in vec3 O,W,N;in float ao;flat in int mat;out vec4 o;
-uniform sampler2D vid;uniform mat3 g;uniform vec2 ojo;uniform vec3 luz;uniform float t,hay,tipo,fino,compas;uniform vec4 emi;uniform vec3 emn;
+uniform sampler2D vid;uniform mat3 g;uniform vec2 ojo;uniform vec3 luz;uniform float t,hay,tipo,fino,compas,lejos;uniform vec4 emi;uniform vec3 emn;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
 ${led}
 ${cara}
@@ -22,6 +22,7 @@ vec3 estudio(vec3 r,float b){vec3 L=vec3(.010,.007,.006);
 vec3 r0(vec3 V,vec3 n){return reflect(-V,n);}float oc0(float a){return a*a;}
 void main(){
   vec3 V=normalize(vec3(0,0,${D.toFixed(1)})-W),n=normalize(N);if(dot(n,V)<0.)n=-n;
+  float al=O.x<lejos?.5:1.;
   vec3 Lm=g*emi.xyz,Ln=g*emn;float enc=emi.w;   // luz que sale del propio objeto
   if(mat==3){ // panel LED unos milímetros detrás del cristal: se desplaza con el ángulo
     vec3 Vo=V*g;if(Vo.z<.05){o=vec4(0,0,0,1);return;}vec2 q=(O.xy-Vo.xy/Vo.z*.055)/.664;float r=length(q);vec2 u=(q*.5+.5)*50.,ce=(floor(u)+.5)/50.*2.-1.;float l;
@@ -36,10 +37,10 @@ void main(){
   if(mat==5){ // cinta naranja satinada: luz lateral dura, del rojo profundo al naranja vivo
     float d=max(dot(n,normalize(vec3(-.55,.75,.62))),0.)+.30*max(dot(n,normalize(vec3(.8,.35,.5))),0.);d*=ao*ao;d=d*d*(1.6-.6*d);vec3 c=mix(vec3(.42,.012,.002),vec3(1.05,.215,.022),smoothstep(.0,.75,d));
     vec3 k=c*d*.95+vec3(.020,.0010,.0003)*ao+estudio(r0(V,n),.34)*(.035+.35*pow(1.-max(dot(n,V),0.),4.))*oc0(ao)*vec3(1.,.45,.25);vec3 dl=luz-W;float d2=dot(dl,dl);k+=c*max(dot(n,dl)/sqrt(d2),0.)*ao*2.6/(1.+d2);
-    float le=smoothstep(3.25,1.7,abs(O.x));o=vec4(1.-exp(-k*1.9*le),1.);return;}
+    float le=smoothstep(3.25,1.7,abs(O.x));o=vec4(1.-exp(-k*1.9*le),al);return;}
   if(mat==6||mat==10){ // focos: cada uno respira con una ola que cruza el objeto
     vec2 c=mat==6?floor(O.xy*9.7+.5):O.xy*9.7;float w=pow(.5+.5*sin((c.x*.9-c.y*.7)*.42-t*3.4),3.);if(tipo>4.5)w=.6;if(mat==10){vec3 k=vec3(1.,.17,.02)*(.035+.05*w)*(.4+.6*ao)+estudio(reflect(-V,n),.4)*.05*oc0(ao);o=vec4(1.-exp(-k*1.9),1.);return;}
-    float f=pow(max(dot(n,V),0.),1.5);vec3 k=mix(vec3(1.,.13,.01),vec3(1.,.50,.14),f*(.35+.65*w))*(.35+f*(.55+1.9*w));k+=estudio(reflect(-V,n),.05)*.10;o=vec4(1.-exp(-k*1.5),1.);return;}
+    float f=pow(max(dot(n,V),0.),1.5);vec3 k=mix(vec3(1.,.13,.01),vec3(1.,.50,.14),f*(.35+.65*w))*(.35+f*(.55+1.9*w));k+=estudio(reflect(-V,n),.05)*.10;o=vec4(1.-exp(-k*1.5),al);return;}
   if(mat==8||mat==9){ // disco a 33⅓: surcos con brillo anisotrópico, anillos LED y etiqueta que giran
     vec2 q=O.xz-vec2(-.42,0.);float r=length(q),a=atan(q.y,q.x)+t*3.4907;vec3 k=vec3(0.);
     if(mat==9&&abs(N.y)<2.&&O.y<.325&&r>1.158){float u=a*150./6.28318,p=smoothstep(.34,.2,length(vec2(fract(u)-.5,(O.y-.27)*13.)));k=mix(vec3(.010),vec3(1.,.55,.30)*.5,p)*(.3+.7*ao)+estudio(reflect(-V,n),.25)*.07*ao;o=vec4(1.-exp(-k*1.9),1.);return;}
@@ -64,10 +65,10 @@ void main(){
   // resplandor del panel sobre el aro, la visera y los tornillos
   vec3 de=Lm-W;float e2=dot(de,de);de/=sqrt(e2);float ca=max(dot(-de,Ln),0.);k+=vec3(1.,.20,.03)*enc*(base*26.+F*1.3)*max(dot(n,de)*.8+.2,0.)*(ca+.12)*ao/(.25+e2)*1.4;
   if(mat==7)k/=1.+max(k.r,max(k.g,k.b))*.55;   // que el metal naranja no se queme a amarillo
-  o=vec4(1.-exp(-k*1.9),1.);}`;
+  o=vec4(1.-exp(-k*1.9),al);}`;   // .5 = pasa por detrás de la cabeza
 
 // luz propia de cada objeto: dónde nace, hacia dónde apunta y cuánto alumbra
-const EMI={lampara:[0,0,.1,.5,0,0,1],cursor:[-.1,0,.2,.30,0,0,1],tornamesa:[-.42,.25,0,.07,0,1,0],cinta:[0,0,0,0,0,0,1],pluma:[0,0,0,0,0,0,1]};
+const EMI={audifonos:[0,0,0,0,0,0,1],lampara:[0,0,.1,.5,0,0,1],cursor:[-.1,0,.2,.30,0,0,1],tornamesa:[-.42,.25,0,.07,0,1,0],cinta:[0,0,0,0,0,0,1],pluma:[0,0,0,0,0,0,1]};
 export function objetos(gl,{led,cara,shader}){
   let pr,cb,db,fr,W=0,H=0;const u={},U=k=>u[k]??=gl.getUniformLocation(pr,k),M={},sal=[];
   const sube=k=>{const m=M[k],h=new Uint32Array(m.dato,0,2),nv=h[0];m.n=h[1];m.esc=new Float32Array(m.dato,8,1)[0];m.vao=gl.createVertexArray();gl.bindVertexArray(m.vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(m.dato,12,nv*12),gl.STATIC_DRAW);
@@ -82,10 +83,10 @@ export function objetos(gl,{led,cara,shader}){
       for(let i=0;i<2;i++){gl.activeTexture(gl.TEXTURE3);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,w,h);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
         const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);sal.push({t,f})}},
     // i: textura de salida · lugar: centro (x,y) y escala (x,y) en pantalla · giro: gy a los lados, gx arriba/abajo · luz: cursor en unidades del objeto
-    dibuja(i,k,{lugar,alto,gy,gx,luz,ojo,tipo,hay,t,compas,vid}){const m=M[k],e=EMI[k];gl.bindFramebuffer(gl.FRAMEBUFFER,fr);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.useProgram(pr);gl.bindVertexArray(m.vao);
-      const a=Math.cos(gy),b=Math.sin(gy),c=Math.cos(gx),d=Math.sin(gx);gl.uniformMatrix3fv(U('g'),false,[a,d*b,-c*b,0,c,d,b,-d*a,c*a]);gl.uniform4f(U('lugar'),...lugar);gl.uniform1f(U('esc'),m.esc);
+    dibuja(i,k,{w=W,h=H,lugar,alto,gy,gx,gz=0,luz,ojo,tipo,hay=0,t,compas=0,vid,lejos=-9}){const m=M[k],e=EMI[k];gl.bindFramebuffer(gl.FRAMEBUFFER,fr);gl.viewport(0,0,w,h);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST);gl.enable(gl.DEPTH_TEST);gl.useProgram(pr);gl.bindVertexArray(m.vao);
+      const a=Math.cos(gy),b=Math.sin(gy),c=Math.cos(gx),d=Math.sin(gx);const p=Math.cos(gz),q=Math.sin(gz),ro=(x,y,z)=>[x*p-y*q,x*q+y*p,z];gl.uniformMatrix3fv(U('g'),false,[...ro(a,d*b,-c*b),...ro(0,c,d),...ro(b,-d*a,c*a)]);gl.uniform4f(U('lugar'),...lugar);gl.uniform1f(U('esc'),m.esc);
       gl.uniform4f(U('emi'),e[0],e[1],e[2],k==='lampara'?(tipo>1.5?.55:hay*.5):e[3]+(k==='tornamesa'?compas*.10:0));gl.uniform3f(U('emn'),e[4],e[5],e[6]);
-      gl.uniform2f(U('ojo'),...ojo);gl.uniform3f(U('luz'),...luz);gl.uniform1f(U('t'),t);gl.uniform1f(U('hay'),hay);gl.uniform1f(U('tipo'),tipo);gl.uniform1f(U('compas'),compas);gl.uniform1f(U('fino'),Math.max(0,Math.min(1,(alto*.396/50-2.6)/1.9)));gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,vid);gl.uniform1i(U('vid'),7);
-      gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_INT,0);gl.disable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fr);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,sal[i].f);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);gl.bindVertexArray(null)}};
+      gl.uniform2f(U('ojo'),...ojo);gl.uniform3f(U('luz'),...luz);gl.uniform1f(U('t'),t);gl.uniform1f(U('hay'),hay);gl.uniform1f(U('lejos'),lejos);gl.uniform1f(U('tipo'),tipo);gl.uniform1f(U('compas'),compas);gl.uniform1f(U('fino'),Math.max(0,Math.min(1,(alto*.396/50-2.6)/1.9)));gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,vid);gl.uniform1i(U('vid'),7);
+      gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_INT,0);gl.disable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fr);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,sal[i].f);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);gl.bindVertexArray(null)}};
   return L;
 }

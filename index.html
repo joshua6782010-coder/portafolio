@@ -12,76 +12,56 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800&text=O%C3%93&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Sora:wght@300..700&family=Doto:ROND,wght@100,800..900&display=swap">
 
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave+Display&text=The%20mob&display=swap">
 <link rel="stylesheet" href="estilo.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <a class="salto" href="#trabajo">Ir a los trabajos</a>
 <header class="barra">
-  <a class="yo" href="#inicio">Josué Sánchez</a>
-  <nav aria-label="Principal"><a href="#trabajo">Trabajo</a><a href="#musica">The mob</a><a href="#sobre">Sobre mí</a><a href="#contacto">Contacto</a></nav>
+  <a class="yo" href="#inicio">Josué<br>Sánchez</a>
+  <div><a class="boton" data-rueda href="#contacto">Contacto</a><button class="abre" aria-label="Abrir el menú"><i></i><i></i></button></div>
 </header>
-<nav class="riel" aria-label="Capítulos"></nav>
-
-<canvas id="escena" aria-hidden="true"></canvas>
+<dialog id="menu" aria-label="Menú"><button class="abre cierra" aria-label="Cerrar el menú"><i></i><i></i></button>
+  <nav><a data-rueda href="#inicio">Inicio</a><a data-rueda href="#trabajo">Trabajo</a><a data-rueda href="#musica">The mob</a><a data-rueda href="#sobre">Sobre mí</a><a data-rueda href="#contacto">Contacto</a></nav><p><a href="https://soundcloud.com/themobofficialmusic" target="_blank" rel="noopener">SoundCloud</a><a href="https://open.spotify.com/artist/6mC7IOUep41P9dXoqaGtww" target="_blank" rel="noopener">Spotify</a><a href="https://www.instagram.com/themobofficialmusic/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Themobofficialmusic/" target="_blank" rel="noopener">Facebook</a></p></dialog>
 
 <main>
-  <section class="set" id="inicio" data-estado="inicio" data-nombre="Inicio">
-    <div class="fijo">
-      <h1 class="nombre" aria-label="Josué Sánchez"></h1>
-    </div>
-    <div class="fijo frente">
-      <div class="saludo">
-        <p>Animo, modelo en 3D, programo páginas web y hago música como The mob.</p>
-        <div class="botones"><a class="boton" href="#trabajo">Ver los <span data-n="total"></span> proyectos</a><a class="boton hueco" href="#c-mob">Escuchar mi música</a></div>
-      </div>
-    </div>
+  <section class="portada" id="inicio">
+    <canvas id="cara" role="img" aria-label="Retrato de Josué Sánchez en negro y naranja. Al pasar el cursor, una mancha líquida descubre otra versión hecha de luz y sonido."></canvas>
+    <a class="ahora" href="#musica"><small>Lo más reciente</small><b>Alucín</b><span>Remix de The mob para D-Sides, 2026</span><i class="ondas" aria-hidden="true"></i></a>
+    <h1 class="nombre" aria-label="Josué Sánchez"><span aria-hidden="true">Josué</span> <em aria-hidden="true">Sánchez</em></h1>
   </section>
 
-  <section class="set" id="c-video" data-estado="video" data-nombre="Video">
-    <div class="fijo">
-      <h2 class="titulo">Video</h2>
-    </div>
-    <div class="fijo frente">
-      <div class="texto-cap"><p>Anuncios, explicativos, bienvenidas y reels. La lámpara reproduce uno de los míos, punto por punto.</p><div class="botones"><button class="boton" data-ver="video">Ver los <span data-n="video"></span> videos</button><button class="boton hueco" id="abrir-clip">Abrir este video</button></div></div>
-    </div>
+  <section class="franja">
+    <div class="fila" aria-hidden="true"><span>Motion graphics</span><span>Motion graphics</span><span>Motion graphics</span><span>Motion graphics</span></div><div class="fila" aria-hidden="true"><span>3D y web</span><span>3D y web</span><span>3D y web</span><span>3D y web</span></div><div class="fila" aria-hidden="true"><span>Música y diseño</span><span>Música y diseño</span><span>Música y diseño</span><span>Música y diseño</span></div>
+    <figure><video muted loop playsinline preload="none" src="medios/l/effect.mp4" poster="medios/p/effect-0.webp" aria-label="Fragmento de uno de mis reels"></video></figure>
+    <svg class="firma fa" viewBox="0 0 620 260" aria-hidden="true"><mask id="fa" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="260"><path pathLength="1" d="M-10 60 L70 230 L90 20 L160 240 L200 20 L240 240 L280 40 L330 240 L370 40 L410 240 L450 20 L500 240 L540 20 L580 240 L640 60"/></mask><g mask="url(#fa)"><text x="310" y="185" text-anchor="middle">The mob</text></g></svg>
   </section>
 
-  <section class="set" id="c-3d" data-estado="3d" data-nombre="3D">
-    <div class="fijo">
-      <h2 class="titulo">3D</h2>
-    </div>
-    <div class="fijo frente">
-      <div class="texto-cap"><p>Robots a escala real, logotipos de cristal y mundos para el navegador, modelados e iluminados en Blender.</p><div class="botones"><button class="boton" data-ver="3d">Ver las <span data-n="3d"></span> piezas 3D</button><button class="boton hueco" data-abrir="horacio">Ver el video de HORACIO</button></div></div>
-    </div>
+  <section class="lema"><p>Animo <em>marcas</em>, modelo <em>objetos</em>, programo <em>sitios</em> y produzco la <em>música</em> que los mueve.</p></section>
+
+  <section class="paseo" aria-label="Proyectos destacados"><div class="pega"><div class="pista"></div></div></section>
+
+  <section class="puertas" aria-label="Mis dos lados">
+    <a href="#trabajo"><video muted loop playsinline preload="none" src="medios/l/horacio.mp4" poster="medios/p/horacio-0.webp"></video><b data-rueda>De día</b><span>Dirijo Marketing en Zirdok Holdings y animo sus marcas.</span></a>
+    <a href="#musica"><img src="medios/arte/perfil.webp" alt="" loading="lazy"><b data-rueda>De noche</b><span>Produzco y mezclo como The mob desde 2014.</span></a>
   </section>
 
-  <section class="set" id="c-web" data-estado="web" data-nombre="Web">
-    <div class="fijo">
-      <h2 class="titulo">Web</h2>
-    </div>
-    <div class="fijo frente">
-      <div class="texto-cap"><p>Sitios que responden a quien los visita, una tienda, un videojuego y un intercambio navideño con fuego.</p><div class="botones"><button class="boton" data-ver="web">Ver los <span data-n="web"></span> sitios</button></div></div>
-    </div>
+  <section class="vitrina" id="vitrina">
+    <h2 class="sube">Elige un <em>objeto</em></h2>
+    <p>Cada pieza abre una parte de mi trabajo. <span class="conraton">Pasa el cursor para girarla.</span></p>
+    <div class="rejilla"></div>
   </section>
 
-  <section class="set" id="c-diseno" data-estado="diseno" data-nombre="Diseño">
-    <div class="fijo">
-      <h2 class="titulo">Diseño</h2>
-    </div>
-    <div class="fijo frente">
-      <div class="texto-cap"><p>Catálogos, volantes, tarjetas y marcas, con sus archivos listos para imprenta.</p><div class="botones"><button class="boton" data-ver="diseno">Ver los <span data-n="diseno"></span> diseños</button></div></div>
-    </div>
+  <section class="opaco" id="trabajo" tabindex="-1">
+    <h2>Todo el <em>trabajo</em></h2>
+    <div class="filtros" role="group" aria-label="Filtrar por tipo"></div>
+    <p class="cuenta" role="status"></p>
+    <div class="muro"></div>
   </section>
 
-  <section class="set" id="c-mob" data-estado="mob" data-nombre="The mob">
-    <div class="fijo">
-      <h2 class="titulo">The <em>mob</em></h2>
-    </div>
-    <div class="fijo frente">
-      <div class="texto-cap"><p>Mi proyecto como DJ y productor. Remixes, sesiones y música original desde 2014, a 128 pulsos por minuto.</p><div class="botones"><a class="boton" href="#musica">Ver la música y los logros</a><a class="boton hueco" href="https://soundcloud.com/themobofficialmusic" target="_blank" rel="noopener">Abrir SoundCloud</a></div></div>
-    </div>
-  </section>
+
+  <section class="abanico"><h2 class="sube">Hechos para <em>vertical</em></h2><div class="mano"></div></section>
 
   <section class="opaco" id="musica">
     <h2>The mob</h2>
@@ -98,30 +78,28 @@
     <p class="enlaces"><a href="https://soundcloud.com/themobofficialmusic" target="_blank" rel="noopener">SoundCloud</a><a href="https://open.spotify.com/artist/6mC7IOUep41P9dXoqaGtww" target="_blank" rel="noopener">Spotify</a><a href="https://spinninrecords.com/profile/themobofficialmusic" target="_blank" rel="noopener">Spinnin’ Records</a><a href="https://www.instagram.com/themobofficialmusic/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Themobofficialmusic/" target="_blank" rel="noopener">Facebook</a></p>
   </section>
 
-  <section class="opaco" id="trabajo" tabindex="-1">
-    <h2>Todo el <em>trabajo</em></h2>
-    <div class="filtros" role="group" aria-label="Filtrar por tipo"></div>
-    <p class="cuenta" role="status"></p>
-    <div class="muro"></div>
-  </section>
 
   <section class="opaco sobre" id="sobre">
     <h2>Sobre mí</h2>
     <div>
       <p class="grande">Soy Josué Sánchez. Dirijo el área de Marketing de Zirdok Holdings, donde produzco para Grupo Batia, SUMCO, Servicia, Reclut.AI y OBLAK. También tengo KINETIA, mi estudio de páginas web, y desde 2014 produzco música como The mob.</p>
       <p>Trabajo de principio a fin: guion, diseño, animación, voz, música y publicación. Programo buena parte de lo que animo, así que cambiar un texto, una marca o un idioma no obliga a empezar de cero.</p>
-      <p>Uso Blender, Remotion, HyperFrames, EffectCraft, three.js, Python y Firebase. También herramientas de inteligencia artificial para voz, imagen y video, y cada ficha dice cuáles. Los objetos de esta página los generé en Magnific; la pantalla LED y la luz las programé para que respondan al cursor.</p>
+      <p>Uso Blender, Remotion, HyperFrames, EffectCraft, three.js, Python y Firebase. También herramientas de inteligencia artificial para voz, imagen y video, y cada ficha dice cuáles. Los objetos de esta página los modelé en Blender; el retrato en LED, los audífonos y la mancha líquida los programé para que respondan al cursor.</p>
     </div>
   </section>
 
-  <section class="set ultimo" id="contacto" data-estado="final" data-nombre="Contacto">
-    <div class="fijo">
-      <h2 class="titulo">Hablemos</h2>
+
+  <footer class="pie" id="contacto">
+    <div class="panel">
+      <canvas id="cara2" aria-hidden="true"></canvas>
+      <svg class="firma fb" viewBox="0 0 620 260" aria-hidden="true"><mask id="fb" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="260"><path pathLength="1" d="M-10 60 L70 230 L90 20 L160 240 L200 20 L240 240 L280 40 L330 240 L370 40 L410 240 L450 20 L500 240 L540 20 L580 240 L640 60"/></mask><g mask="url(#fb)"><text x="310" y="185" text-anchor="middle">The mob</text></g></svg>
+      <h2>Tú traes la <em>idea</em>, yo la pongo en <em>movimiento</em></h2>
+      <nav aria-label="Secciones"><a data-rueda href="#inicio">Inicio</a><a data-rueda href="#trabajo">Trabajo</a><a data-rueda href="#musica">The mob</a><a data-rueda href="#sobre">Sobre mí</a></nav>
+      <nav class="der" aria-label="Redes"><a data-rueda href="https://soundcloud.com/themobofficialmusic" target="_blank" rel="noopener">SoundCloud</a><a data-rueda href="https://open.spotify.com/artist/6mC7IOUep41P9dXoqaGtww" target="_blank" rel="noopener">Spotify</a><a data-rueda href="https://www.instagram.com/themobofficialmusic/" target="_blank" rel="noopener">Instagram</a><a data-rueda href="https://www.facebook.com/Themobofficialmusic/" target="_blank" rel="noopener">Facebook</a></nav>
+      <div class="marcas" aria-hidden="true"><div><span>Grupo Batia</span><span>SUMCO</span><span>Servicia</span><span>Reclut.AI</span><span>OBLAK</span><span>KINETIA</span><span>The mob</span><span>Grupo Batia</span><span>SUMCO</span><span>Servicia</span><span>Reclut.AI</span><span>OBLAK</span><span>KINETIA</span><span>The mob</span><span>Grupo Batia</span><span>SUMCO</span><span>Servicia</span><span>Reclut.AI</span><span>OBLAK</span><span>KINETIA</span><span>The mob</span><span>Grupo Batia</span><span>SUMCO</span><span>Servicia</span><span>Reclut.AI</span><span>OBLAK</span><span>KINETIA</span><span>The mob</span></div></div>
+      <div class="botones"><a class="boton" data-rueda href="https://wa.me/525614141914?text=Hola%2C%20Josu%C3%A9.%20Vi%20tu%20portafolio%20y%20quiero%20platicar%20de%20un%20proyecto." target="_blank" rel="noopener">Escribirme por WhatsApp</a><a class="boton hueco" href="mailto:themobofficialmusic@gmail.com">Contratar a The mob</a></div>
     </div>
-    <div class="fijo frente">
-      <div class="texto-cap"><p>Cuéntame qué quieres mover y para cuándo lo necesitas.</p><div class="botones"><a class="boton" href="https://wa.me/525614141914?text=Hola%2C%20Josu%C3%A9.%20Vi%20tu%20portafolio%20y%20quiero%20platicar%20de%20un%20proyecto." target="_blank" rel="noopener">Escribirme por WhatsApp</a><a class="boton hueco" href="mailto:themobofficialmusic@gmail.com">Contratar a The mob</a></div></div>
-    </div>
-  </section>
+  </footer>
 </main>
 
 <dialog id="ficha" aria-labelledby="ficha-t">
