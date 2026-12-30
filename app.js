@@ -141,9 +141,9 @@ requestAnimationFrame(cuadro);
 /* ---------- puntero: apartar y girar */
 let arr=null;
 addEventListener('pointermove',e=>{const s=e.target.closest?.('.set');if(e.pointerType==='mouse'){ratonX=s===sets[0]?e.clientX:-1;ratonY=e.clientY;s&&E?.lista?E.raton(e.clientX,e.clientY):E?.fuera()}
-  if(arr){E?.empuja(e.clientX-arr.x);arr.x=e.clientX;arr.y=e.clientY}},{passive:true});
-addEventListener('pointerdown',e=>{if(e.button||!e.target.closest?.('.set')||e.target.closest('a,button,p,h1,h2'))return;arr={x:e.clientX,y:e.clientY};raiz.classList.add('gira')});
-const suelta=()=>{arr=null;raiz.classList.remove('gira')};addEventListener('pointerup',suelta);addEventListener('pointercancel',suelta);
+  if(arr){E?.empuja(e.clientX-arr.x,e.pointerType==='mouse'?e.clientY-arr.y:0);arr.x=e.clientX;arr.y=e.clientY}},{passive:true});
+addEventListener('pointerdown',e=>{if(e.button||!e.target.closest?.('.set')||e.target.closest('a,button,p,h1,h2'))return;arr={x:e.clientX,y:e.clientY};E?.toma(true);raiz.classList.add('gira')});
+const suelta=()=>{arr=null;E?.toma(false);raiz.classList.remove('gira')};addEventListener('pointerup',suelta);addEventListener('pointercancel',suelta);
 document.addEventListener('pointerleave',()=>{ratonX=-1;E?.fuera()});
 
 if(delHash()>=0)abrir(delHash());
